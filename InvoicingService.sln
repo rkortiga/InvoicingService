@@ -2,6 +2,12 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InvoicingService.API", "InvoicingService.API\InvoicingService.API.csproj", "{43D6B29A-E867-4843-AA57-B547EDA96837}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InvoicingService.Infrastructure", "InvoicingService.Infrastructure\InvoicingService.Infrastructure.csproj", "{CF31BC04-049B-4813-8D12-8AD4D9F6A0F8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InvoicingService.Application", "InvoicingService.Application\InvoicingService.Application.csproj", "{65020E58-FE76-462E-B33B-6497CF43BF0D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InvoicingService.Domain", "InvoicingService.Domain\InvoicingService.Domain.csproj", "{0B01FC9F-2486-42AD-8382-1DAF5065D240}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -12,5 +18,17 @@ Global
 		{43D6B29A-E867-4843-AA57-B547EDA96837}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{43D6B29A-E867-4843-AA57-B547EDA96837}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{43D6B29A-E867-4843-AA57-B547EDA96837}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CF31BC04-049B-4813-8D12-8AD4D9F6A0F8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CF31BC04-049B-4813-8D12-8AD4D9F6A0F8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CF31BC04-049B-4813-8D12-8AD4D9F6A0F8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CF31BC04-049B-4813-8D12-8AD4D9F6A0F8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{65020E58-FE76-462E-B33B-6497CF43BF0D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{65020E58-FE76-462E-B33B-6497CF43BF0D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{65020E58-FE76-462E-B33B-6497CF43BF0D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{65020E58-FE76-462E-B33B-6497CF43BF0D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0B01FC9F-2486-42AD-8382-1DAF5065D240}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0B01FC9F-2486-42AD-8382-1DAF5065D240}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0B01FC9F-2486-42AD-8382-1DAF5065D240}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0B01FC9F-2486-42AD-8382-1DAF5065D240}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
