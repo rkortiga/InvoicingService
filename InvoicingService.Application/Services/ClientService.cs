@@ -1,5 +1,6 @@
 ﻿using InvoicingService.Domain.Dto;
 using InvoicingService.Domain.Entities;
+using InvoicingService.Domain.Helpers;
 using InvoicingService.Domain.Interfaces.Repository;
 using InvoicingService.Domain.Interfaces.Service;
 
@@ -27,6 +28,11 @@ namespace InvoicingService.Application.Services
 
 		public async Task<Client> CreateClientAsync(CreateClientDto client)
 		{
+			if (!string.IsNullOrWhiteSpace(client.Abn) && !AbnValidator.IsValid(client.Abn))
+			{
+				throw new ArgumentException("Invalid ABN: must be 11 digits.", nameof(client.Abn));
+			}
+
 			var newClient = new Client
 			{
 				Abn = client.Abn,
@@ -35,12 +41,16 @@ namespace InvoicingService.Application.Services
 				Phone = client.Phone
 			};
 
-			var createdClient = await _clientRepository.CreateClientAsync(newClient);
-			return createdClient;
+			return await _clientRepository.CreateClientAsync(newClient);
 		}
 
 		public async Task<Client> UpdateClientAsync(UpdateClientDto client, int id)
 		{
+			if (!string.IsNullOrWhiteSpace(client.Abn) && !AbnValidator.IsValid(client.Abn))
+			{
+				throw new ArgumentException("Invalid ABN: must be 11 digits.", nameof(client.Abn));
+			}
+
 			var existingClient = await _clientRepository.GetClientByIdAsync(id);
 			existingClient.Abn = client.Abn;
 			existingClient.Name = client.Name;
