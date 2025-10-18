@@ -11,7 +11,7 @@ namespace InvoicingService.Domain.Interfaces.Service
 
 		Task<Client> CreateClientAsync(CreateClientDto client);
 
-		Task<Client> UpdateClientAsync(UpdateClientDto client);
+		Task<Client> UpdateClientAsync(UpdateClientDto client, int id);
 
 		Task DeleteClientAsync(int id);
 	}

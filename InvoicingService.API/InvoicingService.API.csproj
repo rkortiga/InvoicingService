@@ -19,10 +19,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <Folder Include="Controllers\"/>
-    </ItemGroup>
-
-    <ItemGroup>
         <ProjectReference Include="..\InvoicingService.Application\InvoicingService.Application.csproj"/>
         <ProjectReference Include="..\InvoicingService.Infrastructure\InvoicingService.Infrastructure.csproj"/>
     </ItemGroup>

@@ -1,5 +1,7 @@
-﻿using InvoicingService.Domain.Settings;
+﻿using InvoicingService.Domain.Interfaces.Repository;
+using InvoicingService.Domain.Settings;
 using InvoicingService.Infrastructure.Context;
+using InvoicingService.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,7 +24,7 @@ namespace InvoicingService.Infrastructure.Configurations
 			});
 
 			// Register Repositories
-
+			services.AddScoped<IClientRepository, ClientRepository>();
 
 			return services;
 		}

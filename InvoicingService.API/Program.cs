@@ -1,3 +1,5 @@
+using Newtonsoft.Json;
+
 namespace InvoicingService
 {
 	public class Program
@@ -7,8 +9,14 @@ namespace InvoicingService
 			var builder = WebApplication.CreateBuilder(args);
 
 			// Add services to the container.
+			builder.Services.AddControllers()
+				.AddNewtonsoftJson(options =>
+				{
+					options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
+				});
 
-			builder.Services.AddControllers();
+			builder.Services.AddApiDi(builder.Configuration);
+
 			// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 			builder.Services.AddOpenApi();
 			builder.Services.AddEndpointsApiExplorer();
@@ -28,9 +36,9 @@ namespace InvoicingService
 			// Configure the HTTP request pipeline.
 			if (app.Environment.IsDevelopment())
 			{
-				app.MapOpenApi();
 				app.UseSwagger();
 				app.UseSwaggerUI();
+				app.MapOpenApi();
 			}
 
 			app.UseCors("AllowOrigin");

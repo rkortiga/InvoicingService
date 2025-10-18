@@ -39,9 +39,9 @@ namespace InvoicingService.Application.Services
 			return createdClient;
 		}
 
-		public async Task<Client> UpdateClientAsync(UpdateClientDto client)
+		public async Task<Client> UpdateClientAsync(UpdateClientDto client, int id)
 		{
-			var existingClient = await _clientRepository.GetClientByIdAsync(client.Id);
+			var existingClient = await _clientRepository.GetClientByIdAsync(id);
 			existingClient.Abn = client.Abn;
 			existingClient.Name = client.Name;
 			existingClient.Email = client.Email;
