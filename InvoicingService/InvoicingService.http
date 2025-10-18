@@ -1,0 +1,6 @@
+@InvoicingService_HostAddress = http://localhost:5008
+
+GET {{InvoicingService_HostAddress}}/invoicingservice/
+Accept: application/json
+
+###
