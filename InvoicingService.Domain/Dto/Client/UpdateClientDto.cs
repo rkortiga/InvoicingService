@@ -1,4 +1,4 @@
-﻿namespace InvoicingService.Domain.Dto
+﻿namespace InvoicingService.Domain.Dto.Client
 {
 	public class UpdateClientDto
 	{

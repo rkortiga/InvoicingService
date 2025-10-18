@@ -1,4 +1,4 @@
-﻿using InvoicingService.Domain.Dto;
+﻿using InvoicingService.Domain.Dto.Client;
 using InvoicingService.Domain.Entities;
 using InvoicingService.Domain.Helpers;
 using InvoicingService.Domain.Interfaces.Repository;

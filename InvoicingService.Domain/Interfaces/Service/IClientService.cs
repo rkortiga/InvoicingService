@@ -1,4 +1,4 @@
-﻿using InvoicingService.Domain.Dto;
+﻿using InvoicingService.Domain.Dto.Client;
 using InvoicingService.Domain.Entities;
 
 namespace InvoicingService.Domain.Interfaces.Service
