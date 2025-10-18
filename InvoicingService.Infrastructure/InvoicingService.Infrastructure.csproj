@@ -20,8 +20,4 @@
         <ProjectReference Include="..\InvoicingService.Application\InvoicingService.Application.csproj"/>
     </ItemGroup>
 
-    <ItemGroup>
-        <Folder Include="Entities\"/>
-    </ItemGroup>
-
 </Project>

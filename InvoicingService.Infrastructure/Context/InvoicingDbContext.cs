@@ -37,8 +37,10 @@ namespace InvoicingService.Infrastructure.Context
 				entity.Property(e => e.Id).HasDefaultValueSql("(NEXT VALUE FOR [dbo].[InvoiceIdSeq])");
 				entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
 
-				entity.HasOne(d => d.Client).WithMany(p => p.Invoices)
-					.OnDelete(DeleteBehavior.ClientSetNull)
+				entity.HasOne(d => d.Client)
+					.WithMany(p => p.Invoices)
+					.HasForeignKey(d => d.ClientId)
+					.OnDelete(DeleteBehavior.Restrict)
 					.HasConstraintName("FK_Invoice_Client");
 			});
 
@@ -46,10 +48,16 @@ namespace InvoicingService.Infrastructure.Context
 			{
 				entity.HasKey(e => e.InvoiceLineId).HasName("PK__InvoiceL__0D760AD9B900A2BE");
 
-				entity.HasOne(d => d.Invoice).WithMany(p => p.InvoiceLines).HasConstraintName("FK_InvoiceLine_Invoice");
+				entity.HasOne(d => d.Invoice)
+					.WithMany(p => p.InvoiceLines)
+					.HasForeignKey(d => d.InvoiceId)
+					.OnDelete(DeleteBehavior.Cascade)
+					.HasConstraintName("FK_InvoiceLine_Invoice");
 
-				entity.HasOne(d => d.Product).WithMany(p => p.InvoiceLines)
-					.OnDelete(DeleteBehavior.ClientSetNull)
+				entity.HasOne(d => d.Product)
+					.WithMany(p => p.InvoiceLines)
+					.HasForeignKey(d => d.ProductId)
+					.OnDelete(DeleteBehavior.Restrict)
 					.HasConstraintName("FK_InvoiceLine_Product");
 			});
 
