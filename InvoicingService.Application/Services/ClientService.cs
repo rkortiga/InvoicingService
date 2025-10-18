@@ -53,7 +53,6 @@ namespace InvoicingService.Application.Services
 
 		public async Task DeleteClientAsync(int id)
 		{
-			var existingClient = await _clientRepository.GetClientByIdAsync(id);
 			await _clientRepository.DeleteClientAsync(id);
 		}
 	}

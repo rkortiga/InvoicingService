@@ -27,8 +27,14 @@ namespace InvoicingService.Infrastructure.Context
 			modelBuilder.Entity<Client>(entity =>
 			{
 				entity.HasKey(e => e.Id).HasName("PK__Client__3214EC0755031C8E");
+				entity.Property(e => e.Name).HasMaxLength(200);
+				entity.Property(e => e.Phone).HasMaxLength(20);
+				entity.Property(e => e.Email).HasMaxLength(254);
 
-				entity.Property(e => e.Abn).IsFixedLength();
+				entity.Property(e => e.Abn)
+					.IsFixedLength()
+					.HasMaxLength(11)
+					.IsUnicode(false);
 				entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
 			});
 
@@ -36,6 +42,11 @@ namespace InvoicingService.Infrastructure.Context
 			{
 				entity.Property(e => e.Id).HasDefaultValueSql("(NEXT VALUE FOR [dbo].[InvoiceIdSeq])");
 				entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
+				entity.Property(e => e.TotalAmount).HasPrecision(19, 4);
+
+				entity.Property(e => e.CreatedBySub)
+					.HasMaxLength(36)
+					.IsUnicode(false);
 
 				entity.HasOne(d => d.Client)
 					.WithMany(p => p.Invoices)
@@ -46,6 +57,9 @@ namespace InvoicingService.Infrastructure.Context
 
 			modelBuilder.Entity<InvoiceLine>(entity =>
 			{
+				entity.Property(e => e.Quantity).HasPrecision(18, 4);
+				entity.Property(e => e.UnitPrice).HasPrecision(19, 4);
+				entity.Property(e => e.LineTotal).HasPrecision(19, 4);
 				entity.HasKey(e => e.InvoiceLineId).HasName("PK__InvoiceL__0D760AD9B900A2BE");
 
 				entity.HasOne(d => d.Invoice)
@@ -65,9 +79,13 @@ namespace InvoicingService.Infrastructure.Context
 			{
 				entity.Property(e => e.Id).HasDefaultValueSql("(NEXT VALUE FOR [dbo].[ProductIdSeq])");
 				entity.Property(e => e.IsActive).HasDefaultValue(true);
+				entity.Property(e => e.Price).HasPrecision(19, 4);
+				entity.Property(e => e.Name).HasMaxLength(200);
+				entity.Property(e => e.Sku).HasMaxLength(64);
 			});
-			modelBuilder.HasSequence<int>("InvoiceIdSeq").StartsAt(10182025L);
-			modelBuilder.HasSequence<int>("ProductIdSeq").StartsAt(102025L);
+
+			modelBuilder.HasSequence<int>("InvoiceIdSeq").StartsAt(10182025);
+			modelBuilder.HasSequence<int>("ProductIdSeq").StartsAt(102025);
 
 			OnModelCreatingPartial(modelBuilder);
 		}
