@@ -5,6 +5,7 @@
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <UserSecretsId>b736bcaa-436f-4a94-b132-198b0781c210</UserSecretsId>
+        <RootNamespace>InvoicingService</RootNamespace>
     </PropertyGroup>
 
     <ItemGroup>
