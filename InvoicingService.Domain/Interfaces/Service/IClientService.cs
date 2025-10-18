@@ -1,0 +1,18 @@
+﻿using InvoicingService.Domain.Dto;
+using InvoicingService.Domain.Entities;
+
+namespace InvoicingService.Domain.Interfaces.Service
+{
+	public interface IClientService
+	{
+		Task<IEnumerable<Client>> GetAllClientsAsync();
+
+		Task<Client> GetClientByIdAsync(int id);
+
+		Task<Client> CreateClientAsync(CreateClientDto client);
+
+		Task<Client> UpdateClientAsync(UpdateClientDto client);
+
+		Task DeleteClientAsync(int id);
+	}
+}
