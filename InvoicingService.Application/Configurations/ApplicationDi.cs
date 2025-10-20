@@ -10,6 +10,7 @@ namespace InvoicingService.Application.Configurations
 		{
 			// Register Services
 			services.AddScoped<IClientService, ClientService>();
+			services.AddScoped<IInvoiceService, InvoiceService>();
 
 			return services;
 		}

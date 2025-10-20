@@ -25,6 +25,7 @@ namespace InvoicingService.Infrastructure.Configurations
 
 			// Register Repositories
 			services.AddScoped<IClientRepository, ClientRepository>();
+			services.AddScoped<IInvoiceRepository, InvoiceRepository>();
 
 			return services;
 		}
