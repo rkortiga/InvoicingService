@@ -7,13 +7,13 @@ namespace InvoicingService.Domain.Entities
 	public class InvoiceLine
 	{
 		[Key]
-		public int InvoiceLineId { get; set; }
+		public long Id { get; set; }
 
-		public int InvoiceId { get; set; }
+		public long InvoiceId { get; set; }
 
-		public int ProductId { get; set; }
+		public long ProductId { get; set; }
 
-		public int LineNumber { get; set; }
+		public long LineNumber { get; set; }
 
 		[Column(TypeName = "decimal(18, 4)")]
 		public decimal Quantity { get; set; }
@@ -21,8 +21,12 @@ namespace InvoicingService.Domain.Entities
 		[Column(TypeName = "decimal(19, 4)")]
 		public decimal UnitPrice { get; set; }
 
-		[Column(TypeName = "decimal(19, 4)")]
-		public decimal LineTotal { get; set; }
+		[Column(TypeName = "decimal(38, 8)")]
+		public decimal? LineTotal { get; set; }
+
+		public DateTime CreatedAt { get; set; }
+
+		public DateTime? UpdatedAt { get; set; }
 
 		[ForeignKey("InvoiceId")]
 		[InverseProperty("InvoiceLines")]

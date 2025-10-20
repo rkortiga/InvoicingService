@@ -26,66 +26,60 @@ namespace InvoicingService.Infrastructure.Context
 		{
 			modelBuilder.Entity<Client>(entity =>
 			{
-				entity.HasKey(e => e.Id).HasName("PK__Client__3214EC0755031C8E");
-				entity.Property(e => e.Name).HasMaxLength(200);
-				entity.Property(e => e.Phone).HasMaxLength(20);
-				entity.Property(e => e.Email).HasMaxLength(254);
+				entity.HasKey(e => e.Id).HasName("PK__Client__3214EC07F1549574");
 
-				entity.Property(e => e.Abn)
-					.IsFixedLength()
-					.HasMaxLength(11)
-					.IsUnicode(false);
+				entity.ToTable("Client", tb => tb.HasTrigger("TR_Client_Touch"));
+
+				entity.Property(e => e.Abn).IsFixedLength();
 				entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
+				entity.Property(e => e.UpdatedAt).HasDefaultValueSql("(sysutcdatetime())");
 			});
 
 			modelBuilder.Entity<Invoice>(entity =>
 			{
-				entity.Property(e => e.Id).HasDefaultValueSql("(NEXT VALUE FOR [dbo].[InvoiceIdSeq])");
+				entity.HasKey(e => e.Id).HasName("PK__Invoice__3214EC07EAB53E92");
+
+				entity.ToTable("Invoice", tb => tb.HasTrigger("TR_Invoice_Touch"));
+
 				entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
-				entity.Property(e => e.TotalAmount).HasPrecision(19, 4);
+				entity.Property(e => e.UpdatedAt).HasDefaultValueSql("(sysutcdatetime())");
 
-				entity.Property(e => e.CreatedBySub)
-					.HasMaxLength(36)
-					.IsUnicode(false);
-
-				entity.HasOne(d => d.Client)
-					.WithMany(p => p.Invoices)
-					.HasForeignKey(d => d.ClientId)
-					.OnDelete(DeleteBehavior.Restrict)
+				entity.HasOne(d => d.Client).WithMany(p => p.Invoices)
+					.OnDelete(DeleteBehavior.ClientSetNull)
 					.HasConstraintName("FK_Invoice_Client");
 			});
 
 			modelBuilder.Entity<InvoiceLine>(entity =>
 			{
-				entity.Property(e => e.Quantity).HasPrecision(18, 4);
-				entity.Property(e => e.UnitPrice).HasPrecision(19, 4);
-				entity.Property(e => e.LineTotal).HasPrecision(19, 4);
-				entity.HasKey(e => e.InvoiceLineId).HasName("PK__InvoiceL__0D760AD9B900A2BE");
+				entity.HasKey(e => e.Id).HasName("PK__InvoiceL__3214EC07CF1CF3F7");
 
-				entity.HasOne(d => d.Invoice)
-					.WithMany(p => p.InvoiceLines)
-					.HasForeignKey(d => d.InvoiceId)
-					.OnDelete(DeleteBehavior.Cascade)
-					.HasConstraintName("FK_InvoiceLine_Invoice");
+				entity.ToTable("InvoiceLine", tb =>
+				{
+					tb.HasTrigger("TR_InvoiceLine_Touch");
+					tb.HasTrigger("TR_Invoice_RecalcTotal");
+				});
 
-				entity.HasOne(d => d.Product)
-					.WithMany(p => p.InvoiceLines)
-					.HasForeignKey(d => d.ProductId)
-					.OnDelete(DeleteBehavior.Restrict)
+				entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
+				entity.Property(e => e.LineTotal).HasComputedColumnSql("([Quantity]*[UnitPrice])", true);
+				entity.Property(e => e.UpdatedAt).HasDefaultValueSql("(sysutcdatetime())");
+
+				entity.HasOne(d => d.Invoice).WithMany(p => p.InvoiceLines).HasConstraintName("FK_InvoiceLine_Invoice");
+
+				entity.HasOne(d => d.Product).WithMany(p => p.InvoiceLines)
+					.OnDelete(DeleteBehavior.ClientSetNull)
 					.HasConstraintName("FK_InvoiceLine_Product");
 			});
 
 			modelBuilder.Entity<Product>(entity =>
 			{
-				entity.Property(e => e.Id).HasDefaultValueSql("(NEXT VALUE FOR [dbo].[ProductIdSeq])");
-				entity.Property(e => e.IsActive).HasDefaultValue(true);
-				entity.Property(e => e.Price).HasPrecision(19, 4);
-				entity.Property(e => e.Name).HasMaxLength(200);
-				entity.Property(e => e.Sku).HasMaxLength(64);
-			});
+				entity.HasKey(e => e.Id).HasName("PK__Product__3214EC07268B0703");
 
-			modelBuilder.HasSequence<int>("InvoiceIdSeq").StartsAt(10182025);
-			modelBuilder.HasSequence<int>("ProductIdSeq").StartsAt(102025);
+				entity.ToTable("Product", tb => tb.HasTrigger("TR_Product_Touch"));
+
+				entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
+				entity.Property(e => e.IsActive).HasDefaultValue(true);
+				entity.Property(e => e.UpdatedAt).HasDefaultValueSql("(sysutcdatetime())");
+			});
 
 			OnModelCreatingPartial(modelBuilder);
 		}

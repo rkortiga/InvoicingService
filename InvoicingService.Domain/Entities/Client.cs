@@ -7,21 +7,23 @@ namespace InvoicingService.Domain.Entities
 	public class Client
 	{
 		[Key]
-		public int Id { get; set; }
+		public long Id { get; set; }
 
 		[StringLength(11)]
-		public string? Abn { get; set; }
+		public string Abn { get; set; } = null!;
 
-		[StringLength(200)]
+		[StringLength(255)]
 		public string Name { get; set; } = null!;
 
-		[StringLength(20)]
+		[StringLength(25)]
 		public string? Phone { get; set; }
 
 		[StringLength(254)]
 		public string? Email { get; set; }
 
 		public DateTime CreatedAt { get; set; }
+
+		public DateTime? UpdatedAt { get; set; }
 
 		[InverseProperty("Client")]
 		public virtual ICollection<Invoice> Invoices { get; set; } = new List<Invoice>();

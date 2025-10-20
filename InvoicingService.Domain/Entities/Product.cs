@@ -7,7 +7,7 @@ namespace InvoicingService.Domain.Entities
 	public class Product
 	{
 		[Key]
-		public int Id { get; set; }
+		public long Id { get; set; }
 
 		[StringLength(200)]
 		public string Name { get; set; } = null!;
@@ -19,6 +19,10 @@ namespace InvoicingService.Domain.Entities
 		public decimal Price { get; set; }
 
 		public bool IsActive { get; set; }
+
+		public DateTime CreatedAt { get; set; }
+
+		public DateTime? UpdatedAt { get; set; }
 
 		[InverseProperty("Product")]
 		public virtual ICollection<InvoiceLine> InvoiceLines { get; set; } = new List<InvoiceLine>();

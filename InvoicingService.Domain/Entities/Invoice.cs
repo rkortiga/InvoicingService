@@ -7,12 +7,12 @@ namespace InvoicingService.Domain.Entities
 	public class Invoice
 	{
 		[Key]
-		public int Id { get; set; }
+		public long Id { get; set; }
 
 		[StringLength(50)]
 		public string InvoiceCode { get; set; } = null!;
 
-		public int ClientId { get; set; }
+		public long ClientId { get; set; }
 
 		public DateOnly InvoiceDate { get; set; }
 
@@ -23,8 +23,7 @@ namespace InvoicingService.Domain.Entities
 
 		public DateTime CreatedAt { get; set; }
 
-		[StringLength(36)]
-		public string? CreatedBySub { get; set; }
+		public DateTime? UpdatedAt { get; set; }
 
 		[ForeignKey("ClientId")]
 		[InverseProperty("Invoices")]
