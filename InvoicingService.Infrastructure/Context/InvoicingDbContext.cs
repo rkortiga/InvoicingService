@@ -30,9 +30,12 @@ namespace InvoicingService.Infrastructure.Context
 
 				entity.ToTable("Client", tb => tb.HasTrigger("TR_Client_Touch"));
 
-				entity.Property(e => e.Abn).IsFixedLength();
-				entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
-				entity.Property(e => e.UpdatedAt).HasDefaultValueSql("(sysutcdatetime())");
+				entity.Property(e => e.Abn)
+					.IsUnicode(false)
+					.IsFixedLength()
+					.HasMaxLength(11);
+				entity.Property(e => e.CreatedAt).HasPrecision(3).HasDefaultValueSql("(sysutcdatetime())");
+				entity.Property(e => e.UpdatedAt).HasPrecision(3).HasDefaultValueSql("(sysutcdatetime())");
 			});
 
 			modelBuilder.Entity<Invoice>(entity =>
@@ -41,11 +44,12 @@ namespace InvoicingService.Infrastructure.Context
 
 				entity.ToTable("Invoice", tb => tb.HasTrigger("TR_Invoice_Touch"));
 
-				entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
-				entity.Property(e => e.UpdatedAt).HasDefaultValueSql("(sysutcdatetime())");
+				entity.Property(e => e.CreatedAt).HasPrecision(3).HasDefaultValueSql("(sysutcdatetime())");
+				entity.Property(e => e.UpdatedAt).HasPrecision(3).HasDefaultValueSql("(sysutcdatetime())");
+				entity.Property(e => e.TotalAmount).HasPrecision(19, 4);
 
 				entity.HasOne(d => d.Client).WithMany(p => p.Invoices)
-					.OnDelete(DeleteBehavior.ClientSetNull)
+					.OnDelete(DeleteBehavior.Restrict)
 					.HasConstraintName("FK_Invoice_Client");
 			});
 
@@ -59,14 +63,20 @@ namespace InvoicingService.Infrastructure.Context
 					tb.HasTrigger("TR_Invoice_RecalcTotal");
 				});
 
-				entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
+				entity.Property(e => e.CreatedAt).HasPrecision(3).HasDefaultValueSql("(sysutcdatetime())");
 				entity.Property(e => e.LineTotal).HasComputedColumnSql("([Quantity]*[UnitPrice])", true);
-				entity.Property(e => e.UpdatedAt).HasDefaultValueSql("(sysutcdatetime())");
+				entity.Property(e => e.UpdatedAt).HasPrecision(3).HasDefaultValueSql("(sysutcdatetime())");
+				entity.Property(e => e.UnitPrice).HasPrecision(19, 4);
+				entity.Property(e => e.Quantity).HasPrecision(18, 4);
 
-				entity.HasOne(d => d.Invoice).WithMany(p => p.InvoiceLines).HasConstraintName("FK_InvoiceLine_Invoice");
+				entity.HasOne(d => d.Invoice)
+					.WithMany(p => p.InvoiceLines)
+					.OnDelete(DeleteBehavior.Cascade)
+					.HasConstraintName("FK_InvoiceLine_Invoice");
 
-				entity.HasOne(d => d.Product).WithMany(p => p.InvoiceLines)
-					.OnDelete(DeleteBehavior.ClientSetNull)
+				entity.HasOne(d => d.Product)
+					.WithMany(p => p.InvoiceLines)
+					.OnDelete(DeleteBehavior.Restrict)
 					.HasConstraintName("FK_InvoiceLine_Product");
 			});
 
@@ -76,10 +86,27 @@ namespace InvoicingService.Infrastructure.Context
 
 				entity.ToTable("Product", tb => tb.HasTrigger("TR_Product_Touch"));
 
-				entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
+				entity.Property(e => e.Price).HasPrecision(19, 4);
+				entity.Property(e => e.CreatedAt).HasPrecision(3).HasDefaultValueSql("(sysutcdatetime())");
 				entity.Property(e => e.IsActive).HasDefaultValue(true);
-				entity.Property(e => e.UpdatedAt).HasDefaultValueSql("(sysutcdatetime())");
+				entity.Property(e => e.UpdatedAt).HasPrecision(3).HasDefaultValueSql("(sysutcdatetime())");
 			});
+
+			modelBuilder.Entity<Client>()
+				.HasIndex(e => e.Abn)
+				.IsUnique();
+			modelBuilder.Entity<Invoice>()
+				.HasIndex(e => e.InvoiceCode)
+				.IsUnique();
+			modelBuilder.Entity<InvoiceLine>()
+				.HasIndex(e => new { e.InvoiceId, e.LineNumber })
+				.IsUnique();
+			modelBuilder.Entity<Invoice>()
+				.HasIndex(i => new { i.ClientId, i.InvoiceDate })
+				.HasDatabaseName("IX_Invoice_Client_Date");
+			modelBuilder.Entity<Invoice>()
+				.ToTable(tb => tb.HasCheckConstraint(
+					"CK_Invoice_DueDate", "(DueDate IS NULL OR DueDate >= InvoiceDate)"));
 
 			OnModelCreatingPartial(modelBuilder);
 		}
