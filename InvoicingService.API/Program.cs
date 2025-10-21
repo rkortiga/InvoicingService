@@ -1,3 +1,4 @@
+using InvoicingService.Application.Middleware;
 using Newtonsoft.Json;
 
 namespace InvoicingService
@@ -15,6 +16,7 @@ namespace InvoicingService
 					options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
 				});
 
+			builder.Services.AddProblemDetails();
 			builder.Services.AddApiDi(builder.Configuration);
 
 			// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -32,6 +34,8 @@ namespace InvoicingService
 			});
 
 			var app = builder.Build();
+
+			app.UseMiddleware<ProblemDetailsMiddleware>();
 
 			// Configure the HTTP request pipeline.
 			if (app.Environment.IsDevelopment())

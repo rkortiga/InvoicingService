@@ -75,5 +75,16 @@ namespace InvoicingService.Infrastructure.Repositories
 			await _context.SaveChangesAsync();
 			return true;
 		}
+
+		public async Task<bool> AbnExistsAsync(string abn, long? excludingId = null)
+		{
+			return await _context.Clients.AsNoTracking()
+				.AnyAsync(c => c.Abn == abn && (excludingId == null || c.Id != excludingId.Value));
+		}
+
+		public Task<bool> ClientHasInvoicesAsync(long id)
+		{
+			return _context.Invoices.AsNoTracking().AnyAsync(i => i.ClientId == id);
+		}
 	}
 }

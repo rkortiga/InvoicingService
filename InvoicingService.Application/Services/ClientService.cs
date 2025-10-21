@@ -1,7 +1,7 @@
-﻿using InvoicingService.Domain.Dto.Client;
+﻿using InvoicingService.Application.Helpers;
+using InvoicingService.Domain.Dto.Client;
 using InvoicingService.Domain.Dto.Pagination;
 using InvoicingService.Domain.Entities;
-using InvoicingService.Domain.Helpers;
 using InvoicingService.Domain.Interfaces.Repository;
 using InvoicingService.Domain.Interfaces.Service;
 
@@ -24,15 +24,22 @@ namespace InvoicingService.Application.Services
 
 		public async Task<Client> CreateClientAsync(ClientDto client)
 		{
+			var normalizedAbn = AbnValidator.NormalizeAbn(client.Abn);
+
 			if (!string.IsNullOrWhiteSpace(client.Abn) && !AbnValidator.IsValid(client.Abn))
 			{
 				throw new ArgumentException("Invalid ABN: must be 11 digits and pass the mod-89 checksum.",
 					nameof(client.Abn));
 			}
 
+			if (await _clientRepository.AbnExistsAsync(normalizedAbn))
+			{
+				throw new InvalidOperationException("ABN already exists.");
+			}
+
 			var newClient = new Client
 			{
-				Abn = client.Abn!,
+				Abn = normalizedAbn,
 				Name = client.Name,
 				Email = client.Email,
 				Phone = client.Phone
@@ -43,14 +50,23 @@ namespace InvoicingService.Application.Services
 
 		public async Task<Client> UpdateClientAsync(ClientDto client, long id)
 		{
+			var normalizedAbn = AbnValidator.NormalizeAbn(client.Abn);
+
+			var existingClient = await _clientRepository.GetClientByIdAsync(id) ??
+			                     throw new KeyNotFoundException($"Client with id {id} not found.");
+
 			if (!string.IsNullOrWhiteSpace(client.Abn) && !AbnValidator.IsValid(client.Abn))
 			{
 				throw new ArgumentException("Invalid ABN: must be 11 digits and pass the mod-89 checksum.",
 					nameof(client.Abn));
 			}
 
-			var existingClient = await _clientRepository.GetClientByIdAsync(id);
-			existingClient.Abn = client.Abn;
+			if (await _clientRepository.AbnExistsAsync(normalizedAbn, id))
+			{
+				throw new InvalidOperationException("ABN already exists.");
+			}
+
+			existingClient.Abn = normalizedAbn;
 			existingClient.Name = client.Name;
 			existingClient.Email = client.Email;
 			existingClient.Phone = client.Phone;
@@ -62,6 +78,11 @@ namespace InvoicingService.Application.Services
 
 		public async Task DeleteClientAsync(long id)
 		{
+			if (await _clientRepository.ClientHasInvoicesAsync(id))
+			{
+				throw new InvalidOperationException("Client has invoices and cannot be deleted.");
+			}
+
 			var deleted = await _clientRepository.DeleteClientAsync(id);
 			if (!deleted)
 			{

@@ -1,4 +1,4 @@
-﻿namespace InvoicingService.Domain.Helpers
+﻿namespace InvoicingService.Application.Helpers
 {
 	public static class AbnValidator
 	{
@@ -23,6 +23,11 @@
 			}
 
 			return sum % 89 == 0;
+		}
+
+		public static string NormalizeAbn(string abn)
+		{
+			return new string((abn ?? string.Empty).Where(char.IsDigit).ToArray());
 		}
 	}
 }

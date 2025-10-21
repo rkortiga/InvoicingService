@@ -14,5 +14,9 @@ namespace InvoicingService.Domain.Interfaces.Repository
 		Task<Client> UpdateClientAsync(Client client);
 
 		Task<bool> DeleteClientAsync(long id);
+
+		Task<bool> AbnExistsAsync(string abn, long? excludingId = null);
+
+		Task<bool> ClientHasInvoicesAsync(long clientId);
 	}
 }
