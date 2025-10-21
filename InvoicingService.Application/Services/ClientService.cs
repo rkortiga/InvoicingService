@@ -1,4 +1,5 @@
 ﻿using InvoicingService.Domain.Dto.Client;
+using InvoicingService.Domain.Dto.Pagination;
 using InvoicingService.Domain.Entities;
 using InvoicingService.Domain.Helpers;
 using InvoicingService.Domain.Interfaces.Repository;
@@ -15,27 +16,23 @@ namespace InvoicingService.Application.Services
 			_clientRepository = clientRepository;
 		}
 
-		public async Task<IEnumerable<Client>> GetAllClientsAsync()
-		{
-			return await _clientRepository.GetAllClientsAsync();
-		}
-
-		public async Task<Client> GetClientByIdAsync(int id)
+		public async Task<Client> GetClientByIdAsync(long id)
 		{
 			var client = await _clientRepository.GetClientByIdAsync(id);
-			return client;
+			return client ?? throw new KeyNotFoundException($"Client with id {id} not found");
 		}
 
-		public async Task<Client> CreateClientAsync(CreateClientDto client)
+		public async Task<Client> CreateClientAsync(ClientDto client)
 		{
 			if (!string.IsNullOrWhiteSpace(client.Abn) && !AbnValidator.IsValid(client.Abn))
 			{
-				throw new ArgumentException("Invalid ABN: must be 11 digits.", nameof(client.Abn));
+				throw new ArgumentException("Invalid ABN: must be 11 digits and pass the mod-89 checksum.",
+					nameof(client.Abn));
 			}
 
 			var newClient = new Client
 			{
-				Abn = client.Abn,
+				Abn = client.Abn!,
 				Name = client.Name,
 				Email = client.Email,
 				Phone = client.Phone
@@ -44,11 +41,12 @@ namespace InvoicingService.Application.Services
 			return await _clientRepository.CreateClientAsync(newClient);
 		}
 
-		public async Task<Client> UpdateClientAsync(UpdateClientDto client, int id)
+		public async Task<Client> UpdateClientAsync(ClientDto client, long id)
 		{
 			if (!string.IsNullOrWhiteSpace(client.Abn) && !AbnValidator.IsValid(client.Abn))
 			{
-				throw new ArgumentException("Invalid ABN: must be 11 digits.", nameof(client.Abn));
+				throw new ArgumentException("Invalid ABN: must be 11 digits and pass the mod-89 checksum.",
+					nameof(client.Abn));
 			}
 
 			var existingClient = await _clientRepository.GetClientByIdAsync(id);
@@ -56,14 +54,24 @@ namespace InvoicingService.Application.Services
 			existingClient.Name = client.Name;
 			existingClient.Email = client.Email;
 			existingClient.Phone = client.Phone;
+			existingClient.UpdatedAt = DateTime.UtcNow;
 			await _clientRepository.UpdateClientAsync(existingClient);
 
 			return existingClient;
 		}
 
-		public async Task DeleteClientAsync(int id)
+		public async Task DeleteClientAsync(long id)
 		{
-			await _clientRepository.DeleteClientAsync(id);
+			var deleted = await _clientRepository.DeleteClientAsync(id);
+			if (!deleted)
+			{
+				throw new ApplicationException("Client not found");
+			}
+		}
+
+		public async Task<PagedResult<Client>> GetAllClientsAsync(string? search, int page, int pageSize)
+		{
+			return await _clientRepository.GetAllClientsAsync(search, page, pageSize);
 		}
 	}
 }

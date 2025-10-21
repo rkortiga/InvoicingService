@@ -17,21 +17,23 @@ namespace InvoicingService.Controllers
 		}
 
 		[HttpGet]
-		public async Task<IActionResult> GetClients()
+		public async Task<IActionResult> GetClients([FromQuery] string? search,
+		                                            [FromQuery] int page = 1,
+		                                            [FromQuery] int pageSize = 20)
 		{
-			var clients = await _clientService.GetAllClientsAsync();
+			var clients = await _clientService.GetAllClientsAsync(search, page, pageSize);
 			return Ok(clients);
 		}
 
 		[HttpGet("{id}")]
-		public async Task<IActionResult> GetClient(int id)
+		public async Task<IActionResult> GetClient(long id)
 		{
 			var client = await _clientService.GetClientByIdAsync(id);
 			return Ok(client);
 		}
 
 		[HttpPost]
-		public async Task<IActionResult> CreateClient([FromBody] CreateClientDto client)
+		public async Task<IActionResult> CreateClient([FromBody] ClientDto client)
 		{
 			if (!ModelState.IsValid)
 			{
@@ -39,11 +41,11 @@ namespace InvoicingService.Controllers
 			}
 
 			var clientCreated = await _clientService.CreateClientAsync(client);
-			return Ok(clientCreated);
+			return CreatedAtAction(nameof(GetClient), new { id = clientCreated.Id }, clientCreated);
 		}
 
 		[HttpPut("{id}")]
-		public async Task<IActionResult> UpdateClient(int id, [FromBody] UpdateClientDto client)
+		public async Task<IActionResult> UpdateClient(long id, [FromBody] ClientDto client)
 		{
 			if (!ModelState.IsValid)
 			{
@@ -55,7 +57,7 @@ namespace InvoicingService.Controllers
 		}
 
 		[HttpDelete("{id}")]
-		public async Task<IActionResult> DeleteClient(int id)
+		public async Task<IActionResult> DeleteClient(long id)
 		{
 			await _clientService.DeleteClientAsync(id);
 			return NoContent();

@@ -1,17 +1,18 @@
-﻿using InvoicingService.Domain.Entities;
+﻿using InvoicingService.Domain.Dto.Pagination;
+using InvoicingService.Domain.Entities;
 
 namespace InvoicingService.Domain.Interfaces.Repository
 {
 	public interface IClientRepository
 	{
-		Task<IEnumerable<Client>> GetAllClientsAsync();
+		Task<PagedResult<Client>> GetAllClientsAsync(string? search, int page, int pageSize);
 
-		Task<Client> GetClientByIdAsync(int id);
+		Task<Client> GetClientByIdAsync(long id);
 
 		Task<Client> CreateClientAsync(Client client);
 
 		Task<Client> UpdateClientAsync(Client client);
 
-		Task DeleteClientAsync(int id);
+		Task<bool> DeleteClientAsync(long id);
 	}
 }

@@ -14,6 +14,6 @@ namespace InvoicingService.Domain.Dto.Invoice
 
 		public decimal TotalAmount { get; set; }
 
-		public List<CreateInvoiceLineDto> Lines { get; set; } = new List<CreateInvoiceLineDto>();
+		public List<InvoiceLineDto> Lines { get; set; } = new List<InvoiceLineDto>();
 	}
 }

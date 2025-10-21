@@ -1,8 +1,8 @@
 ﻿namespace InvoicingService.Domain.Dto.Client
 {
-	public class UpdateClientDto
+	public class ClientDto
 	{
-		public string? Abn { get; set; }
+		public string Abn { get; set; }
 
 		public string Name { get; set; } = null!;
 

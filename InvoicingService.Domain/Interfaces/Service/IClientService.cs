@@ -1,18 +1,19 @@
 ﻿using InvoicingService.Domain.Dto.Client;
+using InvoicingService.Domain.Dto.Pagination;
 using InvoicingService.Domain.Entities;
 
 namespace InvoicingService.Domain.Interfaces.Service
 {
 	public interface IClientService
 	{
-		Task<IEnumerable<Client>> GetAllClientsAsync();
+		Task<PagedResult<Client>> GetAllClientsAsync(string? search, int page, int pageSize);
 
-		Task<Client> GetClientByIdAsync(int id);
+		Task<Client> GetClientByIdAsync(long id);
 
-		Task<Client> CreateClientAsync(CreateClientDto client);
+		Task<Client> CreateClientAsync(ClientDto client);
 
-		Task<Client> UpdateClientAsync(UpdateClientDto client, int id);
+		Task<Client> UpdateClientAsync(ClientDto client, long id);
 
-		Task DeleteClientAsync(int id);
+		Task DeleteClientAsync(long id);
 	}
 }

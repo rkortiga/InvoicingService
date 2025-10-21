@@ -1,6 +1,6 @@
 ﻿namespace InvoicingService.Domain.Dto.InvoiceLine
 {
-	public class CreateInvoiceLineDto
+	public class InvoiceLineDto
 	{
 		public int ProductId { get; set; }
 
@@ -8,7 +8,7 @@
 
 		public decimal? UnitPrice { get; set; }
 
-		public int LineNumber { get; set; }
+		public long LineNumber { get; set; }
 
 		public decimal LineTotal { get; set; }
 	}
