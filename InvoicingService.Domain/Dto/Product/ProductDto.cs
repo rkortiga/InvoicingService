@@ -7,7 +7,5 @@
 		public string Sku { get; set; } = null!;
 
 		public decimal Price { get; set; }
-
-		public bool IsActive { get; set; }
 	}
 }

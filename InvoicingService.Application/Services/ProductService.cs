@@ -73,7 +73,6 @@ namespace InvoicingService.Application.Services
 			existingProduct.Name = name;
 			existingProduct.Sku = sku;
 			existingProduct.Price = product.Price;
-			existingProduct.IsActive = product.IsActive;
 			existingProduct.UpdatedAt = DateTime.UtcNow;
 			await _productRepository.UpdateProductAsync(existingProduct);
 
