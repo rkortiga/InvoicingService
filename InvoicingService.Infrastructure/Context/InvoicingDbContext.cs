@@ -104,6 +104,9 @@ namespace InvoicingService.Infrastructure.Context
 			modelBuilder.Entity<Invoice>()
 				.HasIndex(i => new { i.ClientId, i.InvoiceDate })
 				.HasDatabaseName("IX_Invoice_Client_Date");
+			modelBuilder.Entity<Product>()
+				.HasIndex(p => p.Sku)
+				.IsUnique();
 			modelBuilder.Entity<Invoice>()
 				.ToTable(tb => tb.HasCheckConstraint(
 					"CK_Invoice_DueDate", "(DueDate IS NULL OR DueDate >= InvoiceDate)"));

@@ -11,6 +11,7 @@ namespace InvoicingService.Application.Configurations
 			// Register Services
 			services.AddScoped<IClientService, ClientService>();
 			services.AddScoped<IInvoiceService, InvoiceService>();
+			services.AddScoped<IProductService, ProductService>();
 
 			return services;
 		}
