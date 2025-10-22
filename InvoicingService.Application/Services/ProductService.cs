@@ -36,6 +36,7 @@ namespace InvoicingService.Application.Services
 			var sku = SkuHelper.NormalizeSku(product.Sku);
 
 			SkuHelper.GuardName(name);
+			SkuHelper.GuardSku(sku);
 			SkuHelper.GuardPrice(product.Price);
 
 			if (await _productRepository.SkuExistsAsync(sku))
@@ -63,6 +64,7 @@ namespace InvoicingService.Application.Services
 			var sku = SkuHelper.NormalizeSku(product.Sku);
 
 			SkuHelper.GuardName(name);
+			SkuHelper.GuardSku(sku);
 			SkuHelper.GuardPrice(product.Price);
 
 			if (await _productRepository.SkuExistsAsync(sku, id))

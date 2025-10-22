@@ -15,6 +15,18 @@
 			}
 		}
 
+		public static void GuardSku(string sku)
+		{
+			if (string.IsNullOrWhiteSpace(sku))
+			{
+				throw new ArgumentException("SKU is required.", nameof(sku));
+			}
+			if (sku.Length > 64)
+			{
+				throw new ArgumentException("SKU length must be ≤ 64.", nameof(sku));
+			}
+		}
+
 		public static void GuardPrice(decimal price)
 		{
 			if (price < 0) throw new ArgumentException("Price cannot be negative.", nameof(price));

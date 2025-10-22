@@ -35,7 +35,7 @@ namespace InvoicingService.Infrastructure.Repositories
 
 			if (isActive.HasValue)
 			{
-				query = query.Where(p => p.IsActive == isActive);
+				query = query.Where(p => p.IsActive == isActive.Value);
 			}
 
 			var total = await query.LongCountAsync();
