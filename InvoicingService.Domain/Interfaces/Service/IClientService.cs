@@ -6,7 +6,7 @@ namespace InvoicingService.Domain.Interfaces.Service
 {
 	public interface IClientService
 	{
-		Task<PagedResult<Client>> GetAllClientsAsync(string? search, int page, int pageSize);
+		Task<PagedResult<ClientListItemDto>> GetAllClientsAsync(string? search, int page, int pageSize);
 
 		Task<Client> GetClientByIdAsync(long id);
 

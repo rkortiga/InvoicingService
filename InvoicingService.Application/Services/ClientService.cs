@@ -33,6 +33,9 @@ namespace InvoicingService.Application.Services
 					nameof(client.Abn));
 			}
 
+			var name = client.Name?.Trim();
+			ClientHelper.GuardName(name);
+
 			if (await _clientRepository.AbnExistsAsync(normalizedAbn))
 			{
 				throw new ConflictException("ABN already exists.");
@@ -41,9 +44,9 @@ namespace InvoicingService.Application.Services
 			var newClient = new Client
 			{
 				Abn = normalizedAbn,
-				Name = client.Name,
-				Email = client.Email,
-				Phone = client.Phone
+				Name = name!,
+				Email = ClientHelper.NormalizeEmail(client.Email),
+				Phone = ClientHelper.NormalizePhone(client.Phone)
 			};
 
 			return await _clientRepository.CreateClientAsync(newClient);
@@ -62,15 +65,18 @@ namespace InvoicingService.Application.Services
 					nameof(client.Abn));
 			}
 
+			var name = client.Name?.Trim();
+			ClientHelper.GuardName(name);
+
 			if (await _clientRepository.AbnExistsAsync(normalizedAbn, id))
 			{
 				throw new ConflictException("ABN already exists.");
 			}
 
 			existingClient.Abn = normalizedAbn;
-			existingClient.Name = client.Name;
-			existingClient.Email = client.Email;
-			existingClient.Phone = client.Phone;
+			existingClient.Name = name!;
+			existingClient.Email = ClientHelper.NormalizeEmail(client.Email);
+			existingClient.Phone = ClientHelper.NormalizePhone(client.Phone);
 			existingClient.UpdatedAt = DateTime.UtcNow;
 			await _clientRepository.UpdateClientAsync(existingClient);
 
@@ -91,9 +97,25 @@ namespace InvoicingService.Application.Services
 			}
 		}
 
-		public async Task<PagedResult<Client>> GetAllClientsAsync(string? search, int page, int pageSize)
+		public async Task<PagedResult<ClientListItemDto>> GetAllClientsAsync(string? search, int page, int pageSize)
 		{
-			return await _clientRepository.GetAllClientsAsync(search, page, pageSize);
+			var result = await _clientRepository.GetAllClientsAsync(search, page, pageSize);
+			return new PagedResult<ClientListItemDto>
+			{
+				Items = result.Items.Select(c => new ClientListItemDto
+				{
+					Id = c.Id,
+					Abn = c.Abn,
+					Name = c.Name,
+					Phone = c.Phone,
+					Email = c.Email,
+					CreatedAt = c.CreatedAt,
+					UpdatedAt = c.UpdatedAt
+				}).ToList(),
+				Page = result.Page,
+				PageSize = result.PageSize,
+				TotalCount = result.TotalCount
+			};
 		}
 	}
 }
