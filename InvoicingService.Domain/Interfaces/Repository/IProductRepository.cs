@@ -18,5 +18,7 @@ namespace InvoicingService.Domain.Interfaces.Repository
 		Task<bool> SkuExistsAsync(string normalizedSku, long? excludingId = null);
 
 		Task<HashSet<long>> GetActiveProductIdsAsync(IEnumerable<long> productIds);
+
+		Task<bool> IsProductInUseAsync(long id);
 	}
 }

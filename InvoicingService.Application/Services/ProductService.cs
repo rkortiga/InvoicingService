@@ -100,6 +100,11 @@ namespace InvoicingService.Application.Services
 
 		public async Task DeleteProductAsync(long id)
 		{
+			if (await _productRepository.IsProductInUseAsync(id))
+			{
+				throw new DeleteRestrictedException("Product is referenced by invoice lines and cannot be deleted.");
+			}
+
 			var deleted = await _productRepository.DeleteProductAsync(id);
 			if (!deleted)
 			{

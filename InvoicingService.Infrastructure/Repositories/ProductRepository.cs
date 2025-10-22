@@ -100,5 +100,10 @@ namespace InvoicingService.Infrastructure.Repositories
 					.ToListAsync())
 				.ToHashSet();
 		}
+
+		public async Task<bool> IsProductInUseAsync(long id)
+		{
+			return await _context.InvoiceLines.AsNoTracking().AnyAsync(l => l.ProductId == id);
+		}
 	}
 }

@@ -1,4 +1,5 @@
 ﻿using InvoicingService.Domain.Dto.InvoiceLine;
+using InvoicingService.Domain.Exceptions;
 
 namespace InvoicingService.Application.Helpers
 {
@@ -31,7 +32,7 @@ namespace InvoicingService.Application.Helpers
 			var provided = lines.Where(l => l.LineNumber.HasValue).Select(l => l.LineNumber!.Value);
 			if (provided.Count() != provided.Distinct().Count())
 			{
-				throw new InvalidOperationException("Duplicate line numbers are not allowed.");
+				throw new ConflictException("Duplicate line numbers are not allowed.");
 			}
 		}
 	}
