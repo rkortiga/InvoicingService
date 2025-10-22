@@ -10,10 +10,12 @@ namespace InvoicingService.Controllers
 	public class ClientController : ControllerBase
 	{
 		private readonly IClientService _clientService;
+		private readonly IInvoiceService _invoiceService;
 
-		public ClientController(IClientService clientService)
+		public ClientController(IClientService clientService, IInvoiceService invoiceService)
 		{
 			_clientService = clientService;
+			_invoiceService = invoiceService;
 		}
 
 		[HttpGet]
@@ -61,6 +63,17 @@ namespace InvoicingService.Controllers
 		{
 			await _clientService.DeleteClientAsync(id);
 			return NoContent();
+		}
+
+		[HttpGet("{id}/invoices")]
+		public async Task<IActionResult> GetClientInvoices(long id,
+		                                                   [FromQuery] DateOnly? from,
+		                                                   [FromQuery] DateOnly? to,
+		                                                   [FromQuery] int page = 1,
+		                                                   [FromQuery] int pageSize = 20)
+		{
+			var clientInvoices = await _invoiceService.GetAllInvoicesAsync(id, from, to, page, pageSize);
+			return Ok(clientInvoices);
 		}
 	}
 }
