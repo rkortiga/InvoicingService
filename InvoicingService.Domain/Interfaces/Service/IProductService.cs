@@ -6,7 +6,7 @@ namespace InvoicingService.Domain.Interfaces.Service
 {
 	public interface IProductService
 	{
-		Task<PagedResult<Product>> GetAllProductsAsync(string? search, bool? isActive, int page, int pageSize);
+		Task<PagedResult<ProductListItemDto>> GetAllProductsAsync(string? search, bool? isActive, int page, int pageSize);
 
 		Task<Product> GetProductByIdAsync(long id);
 

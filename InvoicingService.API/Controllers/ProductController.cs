@@ -29,7 +29,8 @@ namespace InvoicingService.Controllers
 		[HttpGet("{id}")]
 		public async Task<IActionResult> GetProduct(long id)
 		{
-			return Ok(await _productService.GetProductByIdAsync(id));
+			var product = await _productService.GetProductByIdAsync(id);
+			return Ok(product);
 		}
 
 		[HttpPost]

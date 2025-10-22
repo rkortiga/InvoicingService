@@ -1,4 +1,5 @@
 ﻿using InvoicingService.Domain.Dto.Pagination;
+using InvoicingService.Domain.Dto.Product;
 using InvoicingService.Domain.Entities;
 using InvoicingService.Domain.Interfaces.Repository;
 using InvoicingService.Infrastructure.Context;
@@ -15,10 +16,10 @@ namespace InvoicingService.Infrastructure.Repositories
 			_context = context;
 		}
 
-		public async Task<PagedResult<Product>> GetAllProductsAsync(string? search,
-		                                                            bool? isActive,
-		                                                            int page,
-		                                                            int pageSize)
+		public async Task<PagedResult<ProductListItemDto>> GetAllProductsAsync(string? search,
+		                                                                       bool? isActive,
+		                                                                       int page,
+		                                                                       int pageSize)
 		{
 			page = page < 1 ? 1 : page;
 			pageSize = pageSize is < 1 or > 100 ? 20 : pageSize;
@@ -43,7 +44,7 @@ namespace InvoicingService.Infrastructure.Repositories
 				.ThenBy(p => p.Id)
 				.Skip((page - 1) * pageSize)
 				.Take(pageSize)
-				.Select(p => new Product
+				.Select(p => new ProductListItemDto
 				{
 					Id = p.Id,
 					Name = p.Name,
@@ -55,7 +56,7 @@ namespace InvoicingService.Infrastructure.Repositories
 				})
 				.ToListAsync();
 
-			return new PagedResult<Product>
+			return new PagedResult<ProductListItemDto>
 			{
 				Items = items,
 				Page = page,

@@ -16,10 +16,10 @@ namespace InvoicingService.Application.Services
 			_productRepository = productRepository;
 		}
 
-		public async Task<PagedResult<Product>> GetAllProductsAsync(string? search,
-		                                                            bool? isActive,
-		                                                            int page,
-		                                                            int pageSize)
+		public async Task<PagedResult<ProductListItemDto>> GetAllProductsAsync(string? search,
+		                                                                       bool? isActive,
+		                                                                       int page,
+		                                                                       int pageSize)
 		{
 			return await _productRepository.GetAllProductsAsync(search, isActive, page, pageSize);
 		}
@@ -62,6 +62,13 @@ namespace InvoicingService.Application.Services
 			var name = product.Name?.Trim();
 			var sku = SkuHelper.NormalizeSku(product.Sku);
 
+			SkuHelper.GuardName(name);
+			SkuHelper.GuardPrice(product.Price);
+
+			if (await _productRepository.SkuExistsAsync(sku, id))
+			{
+				throw new InvalidOperationException("SKU already exists.");
+			}
 
 			existingProduct.Name = name;
 			existingProduct.Sku = sku;

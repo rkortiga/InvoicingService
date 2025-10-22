@@ -1,11 +1,12 @@
 ﻿using InvoicingService.Domain.Dto.Pagination;
+using InvoicingService.Domain.Dto.Product;
 using InvoicingService.Domain.Entities;
 
 namespace InvoicingService.Domain.Interfaces.Repository
 {
 	public interface IProductRepository
 	{
-		Task<PagedResult<Product>> GetAllProductsAsync(string? search, bool? isActive, int page, int pageSize);
+		Task<PagedResult<ProductListItemDto>> GetAllProductsAsync(string? search, bool? isActive, int page, int pageSize);
 
 		Task<Product?> GetProductByIdAsync(long id);
 
