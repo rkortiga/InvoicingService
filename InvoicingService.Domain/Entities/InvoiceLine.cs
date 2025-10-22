@@ -22,6 +22,7 @@ namespace InvoicingService.Domain.Entities
 		public decimal UnitPrice { get; set; }
 
 		[Column(TypeName = "decimal(38, 8)")]
+		[DatabaseGenerated(DatabaseGeneratedOption.Computed)]
 		public decimal? LineTotal { get; set; }
 
 		public DateTime CreatedAt { get; set; }

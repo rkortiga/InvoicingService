@@ -17,45 +17,46 @@ namespace InvoicingService.Controllers
 		}
 
 		[HttpGet]
-		public async Task<IActionResult> GetInvoices()
+		public async Task<IActionResult> GetInvoices([FromQuery] long? clientId,
+		                                             [FromQuery] DateOnly? from,
+		                                             [FromQuery] DateOnly? to,
+		                                             [FromQuery] int page = 1,
+		                                             [FromQuery] int pageSize = 20)
 		{
-			var invoices = await _invoiceService.GetAllInvoiceAsync();
+			var invoices = await _invoiceService.GetAllInvoicesAsync(clientId, from, to, page, pageSize);
 			return Ok(invoices);
 		}
 
 		[HttpGet("{id}")]
-		public async Task<IActionResult> GetInvoice(int id)
+		public async Task<IActionResult> GetInvoice(long id)
 		{
 			var invoice = await _invoiceService.GetInvoiceByIdAsync(id);
 			return Ok(invoice);
 		}
 
-		[HttpPost]
-		public async Task<IActionResult> CreateInvoice([FromBody] InvoiceDto invoice)
+		[HttpGet("code/{invoiceCode}")]
+		public async Task<IActionResult> GetInvoiceByCode(string invoiceCode)
 		{
-			if (!ModelState.IsValid)
-			{
-				return BadRequest(ModelState);
-			}
+			var invoiceDetail = await _invoiceService.GetInvoiceDetailByCodeAsync(invoiceCode);
+			return Ok(invoiceDetail);
+		}
 
-			var newInvoice = await _invoiceService.CreateInvoiceAsync(invoice);
-			return Ok(newInvoice);
+		[HttpPost]
+		public async Task<IActionResult> CreateInvoice([FromBody] CreateInvoiceDto invoice)
+		{
+			var created = await _invoiceService.CreateInvoiceAsync(invoice);
+			return CreatedAtAction(nameof(GetInvoice), new { id = created.Id }, created);
 		}
 
 		[HttpPut("{id}")]
-		public async Task<IActionResult> UpdateInvoice([FromBody] InvoiceDto invoice, int id)
+		public async Task<IActionResult> UpdateInvoice(long id, [FromBody] UpdateInvoiceHeaderDto invoice)
 		{
-			if (!ModelState.IsValid)
-			{
-				return BadRequest(ModelState);
-			}
-
-			await _invoiceService.UpdateInvoiceAsync(invoice, id);
+			await _invoiceService.UpdateInvoiceHeaderAsync(id, invoice);
 			return NoContent();
 		}
 
 		[HttpDelete("{id}")]
-		public async Task<IActionResult> DeleteInvoice(int id)
+		public async Task<IActionResult> DeleteInvoice(long id)
 		{
 			await _invoiceService.DeleteInvoiceAsync(id);
 			return NoContent();

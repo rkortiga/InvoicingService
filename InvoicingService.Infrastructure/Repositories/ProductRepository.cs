@@ -100,5 +100,15 @@ namespace InvoicingService.Infrastructure.Repositories
 				.AnyAsync(p =>
 					p.Sku == normalizedSku && (excludingId == null || p.Id != excludingId.Value));
 		}
+
+		public async Task<HashSet<long>> GetActiveProductIdsAsync(IEnumerable<long> productIds)
+		{
+			var ids = productIds?.Distinct().ToArray() ?? Array.Empty<long>();
+			return (await _context.Products.AsNoTracking()
+					.Where(p => ids.Contains(p.Id) && p.IsActive)
+					.Select(p => p.Id)
+					.ToListAsync())
+				.ToHashSet();
+		}
 	}
 }

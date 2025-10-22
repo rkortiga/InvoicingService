@@ -1,18 +1,24 @@
 ﻿using InvoicingService.Domain.Dto.Invoice;
-using InvoicingService.Domain.Entities;
+using InvoicingService.Domain.Dto.Pagination;
 
 namespace InvoicingService.Domain.Interfaces.Service
 {
 	public interface IInvoiceService
 	{
-		Task<IEnumerable<Invoice>> GetAllInvoiceAsync();
+		Task<PagedResult<InvoiceListItemDto>> GetAllInvoicesAsync(long? clientId,
+		                                                          DateOnly? from,
+		                                                          DateOnly? to,
+		                                                          int page,
+		                                                          int pageSize);
 
-		Task<Invoice> GetInvoiceByIdAsync(int id);
+		Task<InvoiceDetailDto> GetInvoiceByIdAsync(long id);
 
-		Task<Invoice> CreateInvoiceAsync(InvoiceDto invoice);
+		Task<InvoiceDetailDto> GetInvoiceDetailByCodeAsync(string invoiceCode);
 
-		Task<Invoice> UpdateInvoiceAsync(InvoiceDto invoice, int id);
+		Task<InvoiceDetailDto> CreateInvoiceAsync(CreateInvoiceDto invoice);
 
-		Task DeleteInvoiceAsync(int id);
+		Task UpdateInvoiceHeaderAsync(long id, UpdateInvoiceHeaderDto invoice);
+
+		Task DeleteInvoiceAsync(long id);
 	}
 }

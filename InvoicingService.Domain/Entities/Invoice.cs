@@ -19,6 +19,7 @@ namespace InvoicingService.Domain.Entities
 		public DateOnly? DueDate { get; set; }
 
 		[Column(TypeName = "decimal(19, 4)")]
+		[DatabaseGenerated(DatabaseGeneratedOption.Computed)]
 		public decimal TotalAmount { get; set; }
 
 		public DateTime CreatedAt { get; set; }
