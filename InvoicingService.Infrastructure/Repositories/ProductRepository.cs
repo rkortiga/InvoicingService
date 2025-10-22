@@ -1,5 +1,4 @@
 ﻿using InvoicingService.Domain.Dto.Pagination;
-using InvoicingService.Domain.Dto.Product;
 using InvoicingService.Domain.Entities;
 using InvoicingService.Domain.Interfaces.Repository;
 using InvoicingService.Infrastructure.Context;
@@ -16,10 +15,10 @@ namespace InvoicingService.Infrastructure.Repositories
 			_context = context;
 		}
 
-		public async Task<PagedResult<ProductListItemDto>> GetAllProductsAsync(string? search,
-		                                                                       bool? isActive,
-		                                                                       int page,
-		                                                                       int pageSize)
+		public async Task<PagedResult<Product>> GetAllProductsAsync(string? search,
+		                                                            bool? isActive,
+		                                                            int page,
+		                                                            int pageSize)
 		{
 			page = page < 1 ? 1 : page;
 			pageSize = pageSize is < 1 or > 100 ? 20 : pageSize;
@@ -44,19 +43,9 @@ namespace InvoicingService.Infrastructure.Repositories
 				.ThenBy(p => p.Id)
 				.Skip((page - 1) * pageSize)
 				.Take(pageSize)
-				.Select(p => new ProductListItemDto
-				{
-					Id = p.Id,
-					Name = p.Name,
-					Sku = p.Sku,
-					Price = p.Price,
-					IsActive = p.IsActive,
-					CreatedAt = p.CreatedAt,
-					UpdatedAt = p.UpdatedAt
-				})
 				.ToListAsync();
 
-			return new PagedResult<ProductListItemDto>
+			return new PagedResult<Product>
 			{
 				Items = items,
 				Page = page,
@@ -88,6 +77,7 @@ namespace InvoicingService.Infrastructure.Repositories
 		public async Task<bool> DeleteProductAsync(long id)
 		{
 			var product = await _context.Products.FindAsync(id);
+			if (product is null) return false;
 			_context.Products.Remove(product);
 			await _context.SaveChangesAsync();
 			return true;

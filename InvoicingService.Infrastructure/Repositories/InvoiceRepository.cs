@@ -1,5 +1,3 @@
-﻿using InvoicingService.Domain.Dto.Invoice;
-using InvoicingService.Domain.Dto.InvoiceLine;
 using InvoicingService.Domain.Dto.Pagination;
 using InvoicingService.Domain.Entities;
 using InvoicingService.Domain.Interfaces.Repository;
@@ -75,11 +73,11 @@ namespace InvoicingService.Infrastructure.Repositories
 			return true;
 		}
 
-		public async Task<PagedResult<InvoiceListItemDto>> GetAllInvoicesAsync(long? clientId,
-		                                                                       DateOnly? from,
-		                                                                       DateOnly? to,
-		                                                                       int page,
-		                                                                       int pageSize)
+		public async Task<PagedResult<Invoice>> GetAllInvoicesAsync(long? clientId,
+		                                                            DateOnly? from,
+		                                                            DateOnly? to,
+		                                                            int page,
+		                                                            int pageSize)
 		{
 			page = page < 1 ? 1 : page;
 			pageSize = pageSize is < 1 or > 100 ? 20 : pageSize;
@@ -94,19 +92,9 @@ namespace InvoicingService.Infrastructure.Repositories
 				.OrderByDescending(i => i.InvoiceDate)
 				.ThenBy(i => i.Id)
 				.Skip((page - 1) * pageSize).Take(pageSize)
-				.Select(i => new InvoiceListItemDto
-				{
-					Id = i.Id,
-					InvoiceCode = i.InvoiceCode,
-					ClientId = i.ClientId,
-					InvoiceDate = i.InvoiceDate,
-					DueDate = i.DueDate,
-					TotalAmount = i.TotalAmount,
-					CreatedAt = i.CreatedAt,
-					UpdatedAt = i.UpdatedAt
-				}).ToListAsync();
+				.ToListAsync();
 
-			return new PagedResult<InvoiceListItemDto>
+			return new PagedResult<Invoice>
 			{
 				Items = items,
 				Page = page,
@@ -115,58 +103,22 @@ namespace InvoicingService.Infrastructure.Repositories
 			};
 		}
 
-		public async Task<InvoiceDetailDto?> GetInvoiceDetailByIdAsync(long id)
-		{
-			return await ProjectDetail(_context.Invoices
-					.AsNoTracking()
-					.Where(i => i.Id == id))
-				.FirstOrDefaultAsync();
-		}
-
-		public async Task<InvoiceDetailDto?> GetInvoiceDetailByCodeAsync(string code)
-		{
-			return await ProjectDetail(_context.Invoices
-					.AsNoTracking()
-					.Where(i => i.InvoiceCode == code))
-				.FirstOrDefaultAsync();
-		}
 
 		public async Task<Invoice?> GetInvoiceByIdAsync(long id)
 		{
-			return await _context.Invoices.Include(i => i.InvoiceLines).FirstOrDefaultAsync(i => i.Id == id);
+			return await _context.Invoices
+				.Include(i => i.InvoiceLines)
+				.ThenInclude(l => l.Product)
+				.FirstOrDefaultAsync(i => i.Id == id);
 		}
 
-		private static IQueryable<InvoiceDetailDto> ProjectDetail(IQueryable<Invoice> query)
+		public async Task<Invoice?> GetInvoiceByCodeAsync(string code)
 		{
-			return query.Select(i => new InvoiceDetailDto
-			{
-				Id = i.Id,
-				InvoiceCode = i.InvoiceCode,
-				ClientId = i.ClientId,
-				InvoiceDate = i.InvoiceDate,
-				DueDate = i.DueDate,
-				TotalAmount = i.TotalAmount,
-				CreatedAt = i.CreatedAt,
-				UpdatedAt = i.UpdatedAt,
-				Lines = i.InvoiceLines
-					.OrderBy(l => l.LineNumber)
-					.Select(l => new InvoiceLineDetailDto
-					{
-						Id = l.Id,
-						LineNumber = l.LineNumber,
-						ProductId = l.ProductId,
-						Quantity = l.Quantity,
-						UnitPrice = l.UnitPrice,
-						LineTotal = l.LineTotal ?? 0m,
-						Product = new InvoiceProductDto
-						{
-							Id = l.Product.Id,
-							Name = l.Product.Name,
-							Sku = l.Product.Sku,
-							Price = l.Product.Price
-						}
-					}).ToList()
-			});
+			return await _context.Invoices
+				.Include(i => i.InvoiceLines)
+				.ThenInclude(l => l.Product)
+				.AsNoTracking()
+				.FirstOrDefaultAsync(i => i.InvoiceCode == code);
 		}
 	}
 }

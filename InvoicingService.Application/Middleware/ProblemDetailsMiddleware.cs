@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using InvoicingService.Domain.Exceptions;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
@@ -26,13 +27,11 @@ namespace InvoicingService.Application.Middleware
 			{
 				await WriteProblem(context, StatusCodes.Status422UnprocessableEntity, "ValidationError", ex.Message);
 			}
-			catch (InvalidOperationException ex) when (ex.Message.Contains("already exists",
-				                                           StringComparison.OrdinalIgnoreCase))
+			catch (ConflictException ex)
 			{
 				await WriteProblem(context, StatusCodes.Status409Conflict, "Conflict", ex.Message);
 			}
-			catch (InvalidOperationException ex) when (ex.Message.Contains("cannot be deleted",
-				                                           StringComparison.OrdinalIgnoreCase))
+			catch (DeleteRestrictedException ex)
 			{
 				await WriteProblem(context, StatusCodes.Status409Conflict, "DeleteRestricted", ex.Message);
 			}

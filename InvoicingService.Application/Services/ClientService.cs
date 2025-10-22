@@ -2,6 +2,7 @@
 using InvoicingService.Domain.Dto.Client;
 using InvoicingService.Domain.Dto.Pagination;
 using InvoicingService.Domain.Entities;
+using InvoicingService.Domain.Exceptions;
 using InvoicingService.Domain.Interfaces.Repository;
 using InvoicingService.Domain.Interfaces.Service;
 
@@ -34,7 +35,7 @@ namespace InvoicingService.Application.Services
 
 			if (await _clientRepository.AbnExistsAsync(normalizedAbn))
 			{
-				throw new InvalidOperationException("ABN already exists.");
+				throw new ConflictException("ABN already exists.");
 			}
 
 			var newClient = new Client
@@ -63,7 +64,7 @@ namespace InvoicingService.Application.Services
 
 			if (await _clientRepository.AbnExistsAsync(normalizedAbn, id))
 			{
-				throw new InvalidOperationException("ABN already exists.");
+				throw new ConflictException("ABN already exists.");
 			}
 
 			existingClient.Abn = normalizedAbn;
@@ -80,13 +81,13 @@ namespace InvoicingService.Application.Services
 		{
 			if (await _clientRepository.ClientHasInvoicesAsync(id))
 			{
-				throw new InvalidOperationException("Client has invoices and cannot be deleted.");
+				throw new DeleteRestrictedException("Client has invoices and cannot be deleted.");
 			}
 
 			var deleted = await _clientRepository.DeleteClientAsync(id);
 			if (!deleted)
 			{
-				throw new ApplicationException("Client not found");
+				throw new KeyNotFoundException("Client not found");
 			}
 		}
 
