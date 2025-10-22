@@ -1,4 +1,5 @@
 ﻿using InvoicingService.Domain.Dto.Invoice;
+using InvoicingService.Domain.Dto.InvoiceLine;
 using InvoicingService.Domain.Interfaces.Service;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,6 +17,9 @@ namespace InvoicingService.Controllers
 			_invoiceService = invoiceService;
 		}
 
+		/// <summary>
+		///     Invoice endpoints
+		/// </summary>
 		[HttpGet]
 		public async Task<IActionResult> GetInvoices([FromQuery] long? clientId,
 		                                             [FromQuery] DateOnly? from,
@@ -59,6 +63,30 @@ namespace InvoicingService.Controllers
 		public async Task<IActionResult> DeleteInvoice(long id)
 		{
 			await _invoiceService.DeleteInvoiceAsync(id);
+			return NoContent();
+		}
+
+		/// <summary>
+		///     Invoice line endpoints
+		/// </summary>
+		[HttpPost("{id}/lines")]
+		public async Task<IActionResult> CreateInvoiceLine(long id, [FromBody] CreateInvoiceLineDto line)
+		{
+			var created = await _invoiceService.CreateInvoiceLineAsync(id, line);
+			return Ok(created);
+		}
+
+		[HttpPut("{id}/lines/{lineId}")]
+		public async Task<IActionResult> UpdateInvoiceLine(long id, long lineId, [FromBody] UpdateInvoiceLineDto line)
+		{
+			var updated = await _invoiceService.UpdateInvoiceLineAsync(id, lineId, line);
+			return Ok(updated);
+		}
+
+		[HttpDelete("{id}/lines/{lineId}")]
+		public async Task<IActionResult> DeleteInvoiceLine(long id, long lineId)
+		{
+			await _invoiceService.DeleteInvoiceLineAsync(id, lineId);
 			return NoContent();
 		}
 	}

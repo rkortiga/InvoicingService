@@ -1,4 +1,5 @@
 ﻿using InvoicingService.Domain.Dto.Invoice;
+using InvoicingService.Domain.Dto.InvoiceLine;
 using InvoicingService.Domain.Dto.Pagination;
 
 namespace InvoicingService.Domain.Interfaces.Service
@@ -20,5 +21,11 @@ namespace InvoicingService.Domain.Interfaces.Service
 		Task UpdateInvoiceHeaderAsync(long id, UpdateInvoiceHeaderDto invoice);
 
 		Task DeleteInvoiceAsync(long id);
+
+		Task<InvoiceDetailDto> CreateInvoiceLineAsync(long id, CreateInvoiceLineDto invoiceLine);
+
+		Task<InvoiceDetailDto> UpdateInvoiceLineAsync(long invoiceId, long lineId, UpdateInvoiceLineDto line);
+
+		Task DeleteInvoiceLineAsync(long invoiceId, long lineId);
 	}
 }

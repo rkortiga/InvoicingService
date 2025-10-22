@@ -18,7 +18,6 @@ namespace InvoicingService.Domain.Interfaces.Repository
 
 		Task<InvoiceDetailDto?> GetInvoiceDetailByCodeAsync(string code);
 
-
 		Task<bool> InvoiceCodeExistsAsync(string code, long? excludingId = null);
 
 		Task<Invoice> CreateInvoiceAsync(Invoice invoice);
@@ -27,9 +26,9 @@ namespace InvoicingService.Domain.Interfaces.Repository
 
 		Task<bool> DeleteInvoiceAsync(long id);
 
-		Task<InvoiceLine?> FindInvoiceLineAsync(long invoiceId, long lineId);
+		Task<InvoiceLine?> GetInvoiceLineAsync(long invoiceId, long lineId);
 
-		Task<InvoiceLine> AddInvoiceLineAsync(InvoiceLine line);
+		Task<InvoiceLine> CreateInvoiceLineAsync(InvoiceLine line);
 
 		Task<InvoiceLine> UpdateInvoiceLineAsync(InvoiceLine line);
 

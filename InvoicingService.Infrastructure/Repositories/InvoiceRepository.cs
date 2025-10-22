@@ -46,12 +46,12 @@ namespace InvoicingService.Infrastructure.Repositories
 			return true;
 		}
 
-		public async Task<InvoiceLine?> FindInvoiceLineAsync(long invoiceId, long lineId)
+		public async Task<InvoiceLine?> GetInvoiceLineAsync(long invoiceId, long lineId)
 		{
 			return await _context.InvoiceLines.FirstOrDefaultAsync(l => l.Id == lineId && l.InvoiceId == invoiceId);
 		}
 
-		public async Task<InvoiceLine> AddInvoiceLineAsync(InvoiceLine line)
+		public async Task<InvoiceLine> CreateInvoiceLineAsync(InvoiceLine line)
 		{
 			_context.InvoiceLines.Add(line);
 			await _context.SaveChangesAsync();
