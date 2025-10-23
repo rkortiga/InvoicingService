@@ -1,4 +1,4 @@
-using InvoicingService.Application.Middleware;
+using InvoicingService.Middleware;
 using Newtonsoft.Json;
 
 namespace InvoicingService

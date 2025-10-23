@@ -1,10 +1,8 @@
 ﻿using InvoicingService.Domain.Exceptions;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
 using System.Text.Json;
 
-namespace InvoicingService.Application.Middleware
+namespace InvoicingService.Middleware
 {
 	public class ProblemDetailsMiddleware
 	{
