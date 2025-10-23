@@ -6,6 +6,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <UserSecretsId>b736bcaa-436f-4a94-b132-198b0781c210</UserSecretsId>
         <RootNamespace>InvoicingService</RootNamespace>
+        <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     </PropertyGroup>
 
     <ItemGroup>
@@ -21,6 +22,12 @@
     <ItemGroup>
         <ProjectReference Include="..\InvoicingService.Application\InvoicingService.Application.csproj"/>
         <ProjectReference Include="..\InvoicingService.Infrastructure\InvoicingService.Infrastructure.csproj"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Content Include="..\.dockerignore">
+            <Link>.dockerignore</Link>
+        </Content>
     </ItemGroup>
 
 </Project>
