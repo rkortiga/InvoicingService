@@ -71,6 +71,7 @@ namespace InvoicingService.Infrastructure.Repositories
 		public async Task<bool> DeleteClientAsync(long id)
 		{
 			var client = await _context.Clients.FindAsync(id);
+			if (client is null) return false;
 			_context.Clients.Remove(client);
 			await _context.SaveChangesAsync();
 			return true;

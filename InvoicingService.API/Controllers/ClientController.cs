@@ -37,11 +37,6 @@ namespace InvoicingService.Controllers
 		[HttpPost]
 		public async Task<IActionResult> CreateClient([FromBody] ClientDto client)
 		{
-			if (!ModelState.IsValid)
-			{
-				return BadRequest(ModelState);
-			}
-
 			var clientCreated = await _clientService.CreateClientAsync(client);
 			return CreatedAtAction(nameof(GetClient), new { id = clientCreated.Id }, clientCreated);
 		}
@@ -49,11 +44,6 @@ namespace InvoicingService.Controllers
 		[HttpPut("{id}")]
 		public async Task<IActionResult> UpdateClient(long id, [FromBody] ClientDto client)
 		{
-			if (!ModelState.IsValid)
-			{
-				return BadRequest(ModelState);
-			}
-
 			await _clientService.UpdateClientAsync(client, id);
 			return NoContent();
 		}

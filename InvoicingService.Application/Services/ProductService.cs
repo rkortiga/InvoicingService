@@ -2,6 +2,7 @@
 using InvoicingService.Domain.Dto.Pagination;
 using InvoicingService.Domain.Dto.Product;
 using InvoicingService.Domain.Entities;
+using InvoicingService.Domain.Exceptions;
 using InvoicingService.Domain.Interfaces.Repository;
 using InvoicingService.Domain.Interfaces.Service;
 
@@ -21,7 +22,23 @@ namespace InvoicingService.Application.Services
 		                                                                       int page,
 		                                                                       int pageSize)
 		{
-			return await _productRepository.GetAllProductsAsync(search, isActive, page, pageSize);
+			var result = await _productRepository.GetAllProductsAsync(search, isActive, page, pageSize);
+			return new PagedResult<ProductListItemDto>
+			{
+				Items = result.Items.Select(p => new ProductListItemDto
+				{
+					Id = p.Id,
+					Name = p.Name,
+					Sku = p.Sku,
+					Price = p.Price,
+					IsActive = p.IsActive,
+					CreatedAt = p.CreatedAt,
+					UpdatedAt = p.UpdatedAt
+				}).ToList(),
+				Page = result.Page,
+				PageSize = result.PageSize,
+				TotalCount = result.TotalCount
+			};
 		}
 
 		public async Task<Product> GetProductByIdAsync(long id)
@@ -41,7 +58,7 @@ namespace InvoicingService.Application.Services
 
 			if (await _productRepository.SkuExistsAsync(sku))
 			{
-				throw new InvalidOperationException("SKU already exists.");
+				throw new ConflictException("SKU already exists.");
 			}
 
 			var newProduct = new Product
@@ -69,7 +86,7 @@ namespace InvoicingService.Application.Services
 
 			if (await _productRepository.SkuExistsAsync(sku, id))
 			{
-				throw new InvalidOperationException("SKU already exists.");
+				throw new ConflictException("SKU already exists.");
 			}
 
 			existingProduct.Name = name;
@@ -83,23 +100,28 @@ namespace InvoicingService.Application.Services
 
 		public async Task DeleteProductAsync(long id)
 		{
+			if (await _productRepository.IsProductInUseAsync(id))
+			{
+				throw new DeleteRestrictedException("Product is referenced by invoice lines and cannot be deleted.");
+			}
+
 			var deleted = await _productRepository.DeleteProductAsync(id);
 			if (!deleted)
 			{
-				throw new ApplicationException("Product not found");
+				throw new KeyNotFoundException("Product not found");
 			}
 		}
 
 		public async Task UpdateStatusAsync(long id, bool isActive)
 		{
-			var existing = await _productRepository.GetProductByIdAsync(id)
-			               ?? throw new KeyNotFoundException($"Product {id} not found.");
+			var existingProduct = await _productRepository.GetProductByIdAsync(id)
+			                      ?? throw new KeyNotFoundException($"Product {id} not found.");
 
-			if (existing.IsActive == isActive) return;
-			existing.IsActive = isActive;
-			existing.UpdatedAt = DateTime.UtcNow;
+			if (existingProduct.IsActive == isActive) return;
+			existingProduct.IsActive = isActive;
+			existingProduct.UpdatedAt = DateTime.UtcNow;
 
-			await _productRepository.UpdateProductAsync(existing);
+			await _productRepository.UpdateProductAsync(existingProduct);
 		}
 	}
 }

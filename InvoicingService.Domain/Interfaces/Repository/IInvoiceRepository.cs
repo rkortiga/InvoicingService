@@ -1,12 +1,11 @@
-﻿using InvoicingService.Domain.Dto.Invoice;
-using InvoicingService.Domain.Dto.Pagination;
+﻿using InvoicingService.Domain.Dto.Pagination;
 using InvoicingService.Domain.Entities;
 
 namespace InvoicingService.Domain.Interfaces.Repository
 {
 	public interface IInvoiceRepository
 	{
-		Task<PagedResult<InvoiceListItemDto>> GetAllInvoicesAsync(long? clientId,
+		Task<PagedResult<Invoice>> GetAllInvoicesAsync(long? clientId,
 		                                                          DateOnly? from,
 		                                                          DateOnly? to,
 		                                                          int page,
@@ -14,9 +13,7 @@ namespace InvoicingService.Domain.Interfaces.Repository
 
 		Task<Invoice?> GetInvoiceByIdAsync(long id);
 
-		Task<InvoiceDetailDto?> GetInvoiceDetailByIdAsync(long id);
-
-		Task<InvoiceDetailDto?> GetInvoiceDetailByCodeAsync(string code);
+		Task<Invoice?> GetInvoiceByCodeAsync(string code);
 
 		Task<bool> InvoiceCodeExistsAsync(string code, long? excludingId = null);
 
