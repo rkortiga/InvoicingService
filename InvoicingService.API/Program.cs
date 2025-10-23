@@ -16,6 +16,8 @@ namespace InvoicingService
 					options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
 				});
 
+			builder.Services.AddHealthChecks();
+
 			builder.Services.AddProblemDetails();
 			builder.Services.AddApiDi(builder.Configuration);
 
@@ -35,6 +37,7 @@ namespace InvoicingService
 
 			var app = builder.Build();
 
+			app.UseHealthChecks("/health");
 			app.UseMiddleware<ProblemDetailsMiddleware>();
 
 			// Configure the HTTP request pipeline.
